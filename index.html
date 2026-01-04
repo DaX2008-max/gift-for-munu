@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Munuu & Shunu | Royal Luxe</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Playfair+Display:wght@400;700&family=Montserrat:wght@200;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --royal-gold: #c5a059;
+            --soft-pink: #fff5f7;
+            --pure-white: #ffffff;
+            --deep-red: #8b0000;
+            --neon-gold: #ffdf91;
+            --neon-glow: 0 0 15px rgba(197, 160, 89, 0.5);
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--soft-pink);
+            color: #333;
+            overflow-x: hidden;
+            margin: 0;
+            user-select: none;
+        }
+
+        h1, h2, h3, .royal-font { font-family: 'Cinzel', serif; }
+        .serif-font { font-family: 'Playfair Display', serif; }
+
+        /* Notebook Concept */
+        .notebook-page {
+            background: var(--pure-white);
+            box-shadow: 0 30px 60px rgba(0,0,0,0.06);
+            min-height: 85vh;
+            border-radius: 4px;
+            position: relative;
+            border-left: 12px solid var(--royal-gold);
+            background-image: linear-gradient(#f1f1f1 1px, transparent 1px);
+            background-size: 100% 2.5rem;
+            line-height: 2.5rem;
+        }
+
+        .clean-canvas {
+            background: var(--pure-white);
+            min-height: 90vh;
+            box-shadow: 0 40px 100px rgba(0,0,0,0.05);
+            border-top: 10px solid var(--royal-gold);
+        }
+
+        /* Nav */
+        .nav-link {
+            font-size: 0.7rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            font-weight: 600;
+            transition: 0.3s;
+            position: relative;
+        }
+        .nav-link:hover { color: var(--royal-gold); }
+        .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: -5px; left: 0;
+            width: 100%; height: 2px;
+            background: var(--royal-gold);
+        }
+
+        /* Gallery Style */
+        .gallery-img-container {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #fcfcfc;
+            border: 5px solid white;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        /* Neon Tic Tac Toe Stylings */
+        .ttt-container {
+            position: relative;
+            max-width: 350px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #1a1a1a;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        .ttt-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            position: relative;
+        }
+
+        .ttt-cell {
+            aspect-ratio: 1/1;
+            background: #2a2a2a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            position: relative;
+            z-index: 1;
+        }
+
+        .ttt-cell:hover {
+            background: #333;
+            box-shadow: var(--neon-glow);
+        }
+
+        .ttt-img {
+            width: 85%;
+            height: 85%;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 3px solid var(--royal-gold);
+            box-shadow: 0 0 15px var(--royal-gold);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 10px var(--royal-gold); }
+            50% { transform: scale(1.05); box-shadow: 0 0 20px var(--royal-gold); }
+            100% { transform: scale(1); box-shadow: 0 0 10px var(--royal-gold); }
+        }
+
+        #winning-line {
+            position: absolute;
+            background: var(--royal-gold);
+            height: 6px;
+            border-radius: 10px;
+            z-index: 10;
+            display: none;
+            box-shadow: 0 0 15px var(--neon-gold), 0 0 30px var(--royal-gold);
+            transform-origin: left center;
+            transition: width 0.4s ease-out;
+            pointer-events: none;
+        }
+
+        /* Toast & Animations */
+        #toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: black;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            z-index: 5000;
+            display: none;
+        }
+
+        .hidden { display: none; }
+        .fade-in { animation: fadeIn 0.8s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <div id="toast"></div>
+
+    <!-- Nav Bar -->
+    <nav class="fixed w-full z-[2000] bg-white/90 backdrop-blur-md px-10 py-5 flex justify-between items-center border-b border-gray-100">
+        <div class="royal-font text-xl font-black tracking-widest">M <span class="text-[#c5a059]">&</span> S</div>
+        <div class="hidden md:flex space-x-10">
+            <button onclick="nav('home')" id="btn-home" class="nav-link active">Journal</button>
+            <button onclick="nav('gallery')" id="btn-gallery" class="nav-link">Gallery</button>
+            <button onclick="nav('spicy')" id="btn-spicy" class="nav-link text-red-600">The Vault</button>
+            <button onclick="nav('sweet')" id="btn-sweet" class="nav-link text-pink-500">Sugar</button>
+            <button onclick="nav('game')" id="btn-game" class="nav-link">Criss Cross</button>
+        </div>
+        <div class="flex items-center gap-4">
+            <button onclick="toggleMusic()" class="text-xs uppercase tracking-tighter text-gray-400" id="music-status">Gaan Cholbe</button>
+        </div>
+    </nav>
+
+    <main class="pt-32 pb-20 px-6 max-w-6xl mx-auto">
+
+        <!-- HOME -->
+        <section id="page-home" class="notebook-page p-12 md:p-20 fade-in">
+             <div class="max-w-3xl">
+                <h4 class="text-xs tracking-[10px] uppercase text-gray-400 mb-6">SINCE MARCH 20 , 2025</h4>
+                <h1 class="text-5xl md:text-7xl royal-font mb-10 text-gray-800">My Munuu,</h1>
+                <p class="serif-font text-2xl md:text-3xl leading-relaxed text-gray-600 mb-10">
+                    Welcome to our private digital sanctuary. This is not just a website; it is the heartbeat of Shunu. Every page here is an invitation into my soul, dedicated entirely to you.
+                </p>
+                <div class="mt-16 flex gap-6">
+                    <button onclick="nav('spicy')" class="bg-black text-white px-10 py-4 text-[10px] tracking-widest uppercase hover:bg-[#c5a059] transition">The Spicy Vault</button>
+                    <button onclick="nav('sweet')" class="border border-gray-200 px-10 py-4 text-[10px] tracking-widest uppercase hover:border-black transition">Sugar Rush</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- GALLERY -->
+        <section id="page-gallery" class="hidden clean-canvas p-12 fade-in">
+            <h2 class="royal-font text-3xl text-center mb-12">Our Royal Moments</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12 max-w-4xl mx-auto">
+                <div class="text-center">
+                    <div class="gallery-img-container aspect-square mb-4">
+                         <img src="https://i.ibb.co/qMxdxrxb/photo-2025-08-03-11-29-50-2.jpg" alt="Munuu Shunu Memory 1" class="object-cover w-full h-full">
+                    </div>
+                    <p class="serif-font italic">Our First Date</p>
+                </div>
+                <div class="text-center">
+                    <div class="gallery-img-container aspect-square mb-4">
+                         <img src="https://i.ibb.co/8nT5142R/photo-2025-08-03-11-29-50.jpg" alt="Munuu Shunu Memory 2" class="object-cover w-full h-full">
+                    </div>
+                    <p class="serif-font italic">This photo is a feeling 😌</p>
+                </div>
+            </div>
+        </section>
+        
+        <!-- THE VAULT -->
+        <section id="page-spicy" class="hidden clean-canvas p-12 fade-in border-t-8 border-red-800">
+            <div class="grid md:grid-cols-2">
+                <div class="p-8 md:p-12 flex flex-col justify-center bg-red-50/20">
+                    <h2 class="royal-font text-5xl text-red-900 mb-8">The Spicy Chamber</h2>
+                    <div class="space-y-8">
+                        <div>
+                            <h3 class="royal-font text-xl text-red-800 mb-4 uppercase tracking-widest">The First Kiss</h3>
+                            <p class="serif-font text-xl text-gray-700 italic">"I can still taste that moment, Munuu."</p>
+                        </div>
+                        <div>
+                            <h3 class="royal-font text-xl text-red-800 mb-4 uppercase tracking-widest">Absolute Ecstasy</h3>
+                            <p class="text-lg text-gray-600 font-light leading-loose">
+                                Your body is a map of pleasure that I intend to study forever... You drive Shunu wild. I am always yours, Shunu. I want to kiss you, hug you and make you scream and beg.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-red-900 text-white flex items-center justify-center p-12 text-center">
+                    <h2 class="royal-font text-4xl italic">"Your touch is the only drug I'll ever need."</h2>
+                </div>
+            </div>
+        </section>
+
+        <!-- SUGAR RUSH -->
+        <section id="page-sweet" class="hidden clean-canvas fade-in border-t-8 border-pink-400 p-12 text-center">
+            <h2 class="royal-font text-4xl text-pink-500 mb-12">Sugar Rush</h2>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-12 max-w-4xl mx-auto">
+                <div class="group cursor-pointer" onclick="gift('Chocolate')">
+                    <div class="text-6xl mb-4 group-hover:scale-110 transition">🍫</div>
+                    <p class="royal-font text-[10px] tracking-widest">Silk Cocoa</p>
+                </div>
+                <div class="group cursor-pointer" onclick="gift('Donut')">
+                    <div class="text-6xl mb-4 group-hover:scale-110 transition">🍩</div>
+                    <p class="royal-font text-[10px] tracking-widest">Glazed Love</p>
+                </div>
+                <div class="group cursor-pointer" onclick="gift('Ice Cream')">
+                    <div class="text-6xl mb-4 group-hover:scale-110 transition">🍧</div>
+                    <p class="royal-font text-[10px] tracking-widest">Cool Kisses</p>
+                </div>
+                <div class="group cursor-pointer" onclick="gift('Cake')">
+                    <div class="text-6xl mb-4 group-hover:scale-110 transition">🍰</div>
+                    <p class="royal-font text-[10px] tracking-widest">Eternal Sweetness</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- GAME SECTION -->
+        <section id="page-game" class="hidden clean-canvas fade-in p-12 text-center">
+            <h2 class="royal-font text-3xl mb-4">Munuu vs Shunu AI</h2>
+            <p id="game-status" class="text-xs text-gray-400 mb-10 uppercase tracking-widest">Tomar turn Munuu!</p>
+            
+            <div class="ttt-container">
+                <div id="winning-line"></div>
+                <div class="ttt-grid" id="ttt-board"></div>
+            </div>
+
+            <div class="mt-12">
+                <button onclick="initGame()" class="bg-black text-white px-10 py-4 text-[10px] tracking-widest uppercase hover:bg-[#c5a059] transition">Restart Game</button>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="py-20 text-center border-t border-gray-50">
+        <p class="royal-font text-[10px] tracking-[10px] text-gray-300 uppercase">Property of Shunu • Munuu Only</p>
+    </footer>
+
+    <!-- Gaaner Player -->
+    <audio id="bg-audio" loop>
+        <source src="https://raw.githubusercontent.com/DuX2008-max/love-song/main/tere-khayalon-ki-leher_-a-soulful-sufi-passion-284510.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        let isMusicOn = false;
+        const audio = document.getElementById('bg-audio');
+
+        // --- UPDATED & SWAPPED IMAGE LINKS ---
+        // Player O: Munuu (User) - Criss Er Chobi (Criss Cross board e tumi Criss)
+        const PLAYER_O_IMAGE = "https://i.ibb.co/PGGtVfRn/552371099-1179233400928820-3286852728759846599-n-1.jpg"; 
+        // Player X: Shunu (AI) - Cross Er Chobi (Cross board e Shunu AI)
+        const PLAYER_X_IMAGE = "https://i.ibb.co/wNjhdWY2/Whats-App-Image-2025-12-21-at-3-45-09-PM-1.jpg";
+
+        function toggleMusic() {
+            const btn = document.getElementById('music-status');
+            if(isMusicOn) { audio.pause(); btn.innerText = "Gaan Cholbe"; } 
+            else { audio.play().catch(e => {}); btn.innerText = "Gaan Thambao"; }
+            isMusicOn = !isMusicOn;
+        }
+
+        function gift(item) {
+            const toast = document.getElementById('toast');
+            toast.innerText = `Munuu-r jonno ${item} pathano hoyeche! ❤️`;
+            toast.style.display = 'block';
+            setTimeout(() => { toast.style.display = 'none'; }, 3000);
+        }
+
+        function nav(id) {
+            document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+            document.getElementById('page-' + id).classList.remove('hidden');
+            document.getElementById('btn-' + id).classList.add('active');
+            if(id === 'game') initGame();
+        }
+
+        // --- TOUGH AI GAME LOGIC ---
+        let board = ["", "", "", "", "", "", "", "", ""];
+        let currentPlayer = "O"; 
+        let gameActive = true;
+
+        const winConditions = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+
+        function initGame() {
+            board = Array(9).fill("");
+            currentPlayer = "O";
+            gameActive = true;
+            document.getElementById('game-status').innerText = "Tomar Turn Munuu!";
+            document.getElementById('winning-line').style.display = 'none';
+            renderBoard();
+        }
+
+        function renderBoard() {
+            const container = document.getElementById('ttt-board');
+            container.innerHTML = "";
+            board.forEach((cell, index) => {
+                const div = document.createElement('div');
+                div.className = "ttt-cell";
+                div.onclick = () => handleMove(index);
+                if (cell === "X") {
+                    div.innerHTML = `<img src="${PLAYER_X_IMAGE}" class="ttt-img">`;
+                } else if (cell === "O") {
+                    div.innerHTML = `<img src="${PLAYER_O_IMAGE}" class="ttt-img">`;
+                }
+                container.appendChild(div);
+            });
+        }
+
+        function handleMove(index) {
+            if (board[index] !== "" || !gameActive || currentPlayer !== "O") return;
+            board[index] = "O";
+            renderBoard();
+            if (checkWin("O")) { endGame("O"); }
+            else if (!board.includes("")) { endGame("draw"); }
+            else {
+                currentPlayer = "X";
+                document.getElementById('game-status').innerText = "Shunu bhabche...";
+                setTimeout(aiMove, 600);
+            }
+        }
+
+        function aiMove() {
+            if (!gameActive) return;
+            let bestScore = -Infinity;
+            let move;
+            for (let i = 0; i < 9; i++) {
+                if (board[i] === "") {
+                    board[i] = "X";
+                    let score = minimax(board, 0, false);
+                    board[i] = "";
+                    if (score > bestScore) { bestScore = score; move = i; }
+                }
+            }
+            board[move] = "X";
+            renderBoard();
+            if (checkWin("X")) { endGame("X"); }
+            else if (!board.includes("")) { endGame("draw"); }
+            else {
+                currentPlayer = "O";
+                document.getElementById('game-status').innerText = "Tomar Turn Munuu!";
+            }
+        }
+
+        function minimax(board, depth, isMaximizing) {
+            if (checkWin("X")) return 10 - depth;
+            if (checkWin("O")) return depth - 10;
+            if (!board.includes("")) return 0;
+            if (isMaximizing) {
+                let bestScore = -Infinity;
+                for (let i = 0; i < 9; i++) {
+                    if (board[i] === "") {
+                        board[i] = "X";
+                        let score = minimax(board, depth + 1, false);
+                        board[i] = "";
+                        bestScore = Math.max(score, bestScore);
+                    }
+                }
+                return bestScore;
+            } else {
+                let bestScore = Infinity;
+                for (let i = 0; i < 9; i++) {
+                    if (board[i] === "") {
+                        board[i] = "O";
+                        let score = minimax(board, depth + 1, true);
+                        board[i] = "";
+                        bestScore = Math.min(score, bestScore);
+                    }
+                }
+                return bestScore;
+            }
+        }
+
+        function checkWin(player) {
+            for (let cond of winConditions) {
+                if (board[cond[0]] === player && board[cond[1]] === player && board[cond[2]] === player) return cond;
+            }
+            return null;
+        }
+
+        function endGame(winner) {
+            gameActive = false;
+            if (winner === "draw") { document.getElementById('game-status').innerText = "Match Draw! ❤️"; }
+            else {
+                const winIndices = checkWin(winner);
+                drawWinningLine(winIndices);
+                document.getElementById('game-status').innerText = (winner === "X" ? "Shunu" : "Munuu") + " Jite Geche! ❤️";
+            }
+        }
+
+        function drawWinningLine(indices) {
+            const line = document.getElementById('winning-line');
+            const cells = document.querySelectorAll('.ttt-cell');
+            const grid = document.getElementById('ttt-board').getBoundingClientRect();
+            const first = cells[indices[0]].getBoundingClientRect();
+            const last = cells[indices[2]].getBoundingClientRect();
+            const x1 = (first.left + first.width/2) - grid.left;
+            const y1 = (first.top + first.height/2) - grid.top;
+            const x2 = (last.left + last.width/2) - grid.left;
+            const y2 = (last.top + last.height/2) - grid.top;
+            const dist = Math.sqrt(Math.pow(x2-x1,2) + Math.pow(y2-y1,2));
+            const angle = Math.atan2(y2-y1, x2-x1) * 180 / Math.PI;
+            line.style.width = "0px";
+            line.style.left = x1 + "px"; line.style.top = y1 + "px";
+            line.style.transform = `rotate(${angle}deg)`;
+            line.style.display = "block";
+            setTimeout(() => { line.style.width = dist + "px"; }, 50);
+        }
+
+        window.onload = () => nav('home');
+    </script>
+</body>
+</html>
